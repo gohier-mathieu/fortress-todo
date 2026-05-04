@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fortress & Alliance — Todo List</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0a0f;color:#e8e8f0;font-family:system-ui,sans-serif;min-height:100vh}
+:root{
+  --border:#ffffff18;--border2:#ffffff28;
+  --card:#ffffff08;--card2:#ffffff10;
+  --muted:#888;
+}
+.app{display:flex;flex-direction:column;min-height:100vh}
+nav{display:flex;align-items:center;gap:0;background:#0d0d18;border-bottom:1px solid var(--border2);padding:0 12px;position:sticky;top:0;z-index:100}
+.nav-logo{font-size:14px;font-weight:600;color:#CECBF6;padding:14px 12px 14px 4px;white-space:nowrap;letter-spacing:.3px}
+.nav-logo span{color:#534AB7}
+.nav-tabs{display:flex;gap:2px;flex:1}
+.nav-tab{padding:12px 14px;font-size:13px;color:var(--muted);background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap}
+.nav-tab:hover{color:#e8e8f0}
+.nav-tab.active{color:#CECBF6;border-bottom-color:#534AB7}
+.stats-bar{display:flex;gap:8px;padding:0 4px}
+.stat-pill{font-size:11px;padding:3px 8px;border-radius:20px;background:var(--card2);border:1px solid var(--border);color:var(--muted)}
+main{flex:1;padding:20px 16px;max-width:960px;margin:0 auto;width:100%}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:24px}
+.home-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;cursor:pointer;transition:all .15s}
+.home-card:hover{background:var(--card2);border-color:var(--border2);transform:translateY(-1px)}
+.home-card-icon{font-size:24px;margin-bottom:10px}
+.home-card-title{font-size:15px;font-weight:500;margin-bottom:4px}
+.home-card-sub{font-size:12px;color:var(--muted);margin-bottom:12px}
+.progress-bar{height:4px;background:#ffffff15;border-radius:4px;overflow:hidden}
+.progress-fill{height:100%;border-radius:4px;transition:width .3s}
+.progress-label{font-size:11px;color:var(--muted);margin-top:5px}
+.welcome-banner{background:linear-gradient(135deg,#26215C,#04342C);border:1px solid #534AB760;border-radius:12px;padding:24px;margin-bottom:24px}
+.welcome-banner h1{font-size:20px;font-weight:500;color:#CECBF6;margin-bottom:6px}
+.welcome-banner p{font-size:13px;color:#9F99E0;line-height:1.5}
+.global-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.gstat{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;text-align:center}
+.gstat-num{font-size:22px;font-weight:500;margin-bottom:2px}
+.gstat-lbl{font-size:11px;color:var(--muted)}
+.page-header{margin-bottom:20px}
+.page-title{font-size:18px;font-weight:500;margin-bottom:4px}
+.page-sub{font-size:13px;color:var(--muted)}
+.add-bar{display:flex;gap:8px;margin-bottom:16px;align-items:center;flex-wrap:wrap}
+.add-input{flex:1;min-width:180px;background:#ffffff0a;border:1px solid var(--border2);border-radius:8px;padding:9px 12px;font-size:13px;color:#e8e8f0;outline:none}
+.add-input:focus{border-color:#534AB780}
+.add-input::placeholder{color:var(--muted)}
+select.phase-sel{background:#ffffff0a;border:1px solid var(--border2);border-radius:8px;padding:8px 10px;font-size:12px;color:#e8e8f0;outline:none;cursor:pointer}
+select.phase-sel option{background:#1a1a2e}
+.btn{padding:9px 14px;border-radius:8px;border:1px solid var(--border2);font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;white-space:nowrap;background:none;color:#e8e8f0}
+.btn:hover{opacity:.85}
+.btn-add{background:#534AB7;border-color:#534AB7;color:#CECBF6}
+.btn-sm{padding:5px 10px;font-size:11px}
+.btn-del{background:#A32D2D20;border-color:#A32D2D40;color:#F09595}
+.btn-done{background:#0F6E5620;border-color:#0F6E5640;color:#5DCAA5}
+.btn-edit{background:#854F0B20;border-color:#854F0B40;color:#FAC775}
+.btn-save{background:#534AB720;border-color:#534AB740;color:#CECBF6}
+.phase-block{margin-bottom:16px;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.phase-hdr{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;user-select:none}
+.phase-hdr:hover{opacity:.9}
+.phase-title{font-size:13px;font-weight:500;flex:1}
+.phase-arrow{font-size:11px;transition:transform .2s;color:rgba(255,255,255,.5)}
+.phase-open .phase-arrow{transform:rotate(90deg)}
+.phase-done{font-size:10px;color:rgba(255,255,255,.5)}
+.tasks-list{border-top:1px solid var(--border)}
+.task-item{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-bottom:1px solid #ffffff08;transition:background .1s}
+.task-item:last-child{border-bottom:none}
+.task-item:hover{background:#ffffff06}
+.task-check{width:16px;height:16px;border-radius:4px;border:1px solid #ffffff30;cursor:pointer;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.task-check.done{background:#0F6E56;border-color:#0F6E56}
+.task-check.done::after{content:'';width:8px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translateY(-1px);display:block}
+.task-text{flex:1;font-size:13px;line-height:1.4;word-break:break-word}
+.task-text.done{text-decoration:line-through;color:var(--muted)}
+.task-edit-input{flex:1;background:#ffffff0a;border:1px solid #534AB780;border-radius:6px;padding:4px 8px;font-size:13px;color:#e8e8f0;outline:none}
+.task-actions{display:flex;gap:4px;flex-shrink:0}
+.task-priority{width:4px;border-radius:2px;flex-shrink:0;align-self:stretch;margin:2px 0}
+.empty-phase{padding:20px 14px;text-align:center;font-size:12px;color:var(--muted)}
+.filter-bar{display:flex;gap:8px;margin-bottom:16px;align-items:center;flex-wrap:wrap}
+.filter-btn{padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:none;font-size:12px;color:var(--muted);cursor:pointer;transition:all .15s}
+.filter-btn.active{background:#534AB720;border-color:#534AB750;color:#CECBF6}
+.search-input{background:#ffffff0a;border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:12px;color:#e8e8f0;outline:none;min-width:140px}
+.search-input::placeholder{color:var(--muted)}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#ffffff20;border-radius:4px}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+const PHASE_DEFS_1 = [
+  {id:'g1_p1',color:'#26215C',text:'#CECBF6',label:'Jeu Pilier 1',title:'Base intérieure',icon:'🏗️',items:[
+    {id:'i1',text:'Système de grille 3×N (3 pièces par étage)',done:false},
+    {id:'i2',text:'Caméra orthographique vue coupe',done:false},
+    {id:'i3',text:'Déverrouillage des pièces (ressources + temps)',done:false},
+    {id:'i4',text:'Scroll vertical entre étages',done:false},
+    {id:'i5',text:'Upgrade de pièces (niveau 1→max)',done:false},
+    {id:'i6',text:'Production passive de ressources (Or, Minerai, Nourriture, Énergie)',done:false},
+    {id:'i7',text:'Caserne : recrutement soldats (Fantassin, Sniper, Médic)',done:false},
+    {id:'i8',text:'Armurerie : craft armes et équipements',done:false},
+    {id:'i9',text:'Garage : assemblage véhicules (Jeep, Tank, Drone, Hélico)',done:false},
+    {id:'i10',text:'Laboratoire R&D : arbre de recherche 3 branches',done:false},
+    {id:'i11',text:'Hôpital : soins soldats blessés',done:false},
+    {id:'i12',text:'Défenses : tourelles, pièges, boucliers',done:false},
+    {id:'i13',text:'Système de personnages et héros assignés aux pièces',done:false},
+    {id:'i14',text:'Animations personnages (idle, work, sleep)',done:false},
+    {id:'i15',text:'HUD principal (ressources, niveau, boutons nav)',done:false},
+    {id:'i16',text:'Panneau de pièce (stats, upgrade, personnages)',done:false},
+    {id:'i17',text:'Notifications in-game et push mobile',done:false},
+  ]},
+  {id:'g1_p2',color:'#633806',text:'#FAC775',label:'Jeu Pilier 2',title:'Combat & PvP',icon:'⚔️',items:[
+    {id:'i18',text:'Moteur de combat (résolution serveur-side)',done:false},
+    {id:'i19',text:'Replay de combat (seed déterministe)',done:false},
+    {id:'i20',text:'Défense automatique (tourelles + soldats)',done:false},
+    {id:'i21',text:'Matchmaking 1v1 (même niveau ±2)',done:false},
+    {id:'i22',text:'Système de trophées et classement',done:false},
+    {id:'i23',text:'Saisons de 4 semaines avec reset',done:false},
+    {id:'i24',text:'Ligues : Bronze → Argent → Or → Diamant → Maître',done:false},
+    {id:'i25',text:'Tournoi hebdomadaire (bracket 32 joueurs)',done:false},
+    {id:'i26',text:'Tournoi mensuel Grand Prix',done:false},
+    {id:'i27',text:'Guerre d\'alliances (déclaration, prépa 24h, combat 48h)',done:false},
+    {id:'i28',text:'Score étoiles par base détruite',done:false},
+    {id:'i29',text:'Guerre inter-serveur (Phase 2 - plus tard)',done:false},
+  ]},
+  {id:'g1_p3',color:'#042C53',text:'#B5D4F4',label:'Jeu Pilier 3',title:'Alliance',icon:'🤝',items:[
+    {id:'i30',text:'Création / Rejoindre / Quitter alliance',done:false},
+    {id:'i31',text:'Rôles : Chef, Officier, Membre, Recrue',done:false},
+    {id:'i32',text:'XP alliance et niveaux 1→50',done:false},
+    {id:'i33',text:'QG d\'alliance visible sur carte monde',done:false},
+    {id:'i34',text:'Recherches collectives (buffs partagés)',done:false},
+    {id:'i35',text:'Chat temps réel (WebSocket)',done:false},
+    {id:'i36',text:'Dons de ressources entre membres',done:false},
+    {id:'i37',text:'Shop alliance (points de mérite → items)',done:false},
+  ]},
+  {id:'g1_p4',color:'#4B1528',text:'#F4C0D1',label:'Jeu Pilier 4',title:'Carte monde 3D',icon:'🌍',items:[
+    {id:'i38',text:'Terrain monde 3D (procédural ou tileset)',done:false},
+    {id:'i39',text:'Caméra isométrique (pan, zoom, rotation)',done:false},
+    {id:'i40',text:'Chunk loading des zones autour du joueur',done:false},
+    {id:'i41',text:'Bases visibles avec modèles évolutifs (4 niveaux visuels)',done:false},
+    {id:'i42',text:'Brouillard de guerre',done:false},
+    {id:'i43',text:'Tap base → Attaquer / Espionner / Allier',done:false},
+    {id:'i44',text:'Ressources sauvages à récolter',done:false},
+    {id:'i45',text:'Mini-map (coin BG)',done:false},
+    {id:'i46',text:'Multi-serveurs régionaux (EU/US/AS)',done:false},
+  ]},
+  {id:'g1_p5',color:'#412402',text:'#EF9F27',label:'Jeu Pilier 5',title:'Économie & Monétisation',icon:'💰',items:[
+    {id:'i47',text:'Devises : Or (farmable), Gemmes (premium), Tickets events',done:false},
+    {id:'i48',text:'Battle Pass saisonnier (gratuit 30 + premium 30)',done:false},
+    {id:'i49',text:'Quêtes journalières et hebdomadaires',done:false},
+    {id:'i50',text:'Système Gacha / Invocations de héros',done:false},
+    {id:'i51',text:'Achats in-app (IAP) validés serveur-side',done:false},
+    {id:'i52',text:'Boucliers de protection (4h, 8h, 24h)',done:false},
+    {id:'i53',text:'Succès et accomplissements (100+)',done:false},
+    {id:'i54',text:'Connexion quotidienne avec streak',done:false},
+  ]},
+];
+
+const PHASE_DEFS_2 = [
+  {id:'g2_p1',color:'#26215C',text:'#CECBF6',label:'Phase 1',title:'Setup & Architecture technique',icon:'📋',items:[
+    {id:'d1',text:'Créer projet Godot 4.x avec rendu Vulkan/OpenGL',done:false},
+    {id:'d2',text:'Config exports : Android, iOS, PC',done:false},
+    {id:'d3',text:'Architecture dossiers (scenes, scripts, assets, data, addons)',done:false},
+    {id:'d4',text:'Git + GitLFS pour assets binaires',done:false},
+    {id:'d5',text:'CI/CD : export automatisé par branche',done:false},
+    {id:'d6',text:'Choix stack backend (Nakama / Firebase / custom)',done:false},
+    {id:'d7',text:'GameManager Autoload : état global, sauvegarde locale, sync serveur',done:false},
+    {id:'d8',text:'TimeManager Autoload : horloge serveur, timers persistants, anti-cheat',done:false},
+    {id:'d9',text:'ResourceManager Autoload : production passive, caps, transactions',done:false},
+    {id:'d10',text:'NetworkManager Autoload : HTTP pool, WebSocket, retry, token refresh',done:false},
+    {id:'d11',text:'AudioManager Autoload : bus Musique/SFX/UI',done:false},
+    {id:'d12',text:'InputManager Autoload : touch mobile, souris PC, gestures',done:false},
+    {id:'d13',text:'DataLoader : JSON serveur, cache local versionné, validation schéma',done:false},
+    {id:'d14',text:'Balancing tool : Spreadsheet → JSON pipeline',done:false},
+  ]},
+  {id:'g2_p2',color:'#04342C',text:'#9FE1CB',label:'Phase 2',title:'Base intérieure (vue coupe 3D)',icon:'🏗️',items:[
+    {id:'d15',text:'Caméra orthographique Godot 3D (axe Z fixe, angle vue coupe)',done:false},
+    {id:'d16',text:'Grille 3xN : coordonnées col[0,1,2] × étage[0,∞]',done:false},
+    {id:'d17',text:'Modèle bâtiment générique (shell + façade coupée)',done:false},
+    {id:'d18',text:'BuildingSystem : vérification prérequis, déduction ressources, timer',done:false},
+    {id:'d19',text:'Unlock nouvel étage quand les 3 pièces du niveau sont complètes',done:false},
+    {id:'d20',text:'File de construction UI (1 à la fois, boost gemmes, notif fin)',done:false},
+    {id:'d21',text:'Modèles 3D uniques par type de pièce avec LOD simple',done:false},
+    {id:'d22',text:'Animations chantier pendant upgrade',done:false},
+    {id:'d23',text:'ProductionSystem : taux/heure, calcul offline, cap stockage, dépendance énergie',done:false},
+    {id:'d24',text:'Collecte manuelle (badge tap) et auto-collect (upgrade)',done:false},
+    {id:'d25',text:'CharacterSystem : attributs, assignation drag&drop, bonus production',done:false},
+    {id:'d26',text:'HeroSystem : rarités C/B/A/S/SS, compétences, équipement, XP',done:false},
+    {id:'d27',text:'Animations personnages : idle/work/sleep, déplacement, réactions',done:false},
+    {id:'d28',text:'HUD principal responsive (mobile ≥48px, PC raccourcis clavier)',done:false},
+    {id:'d29',text:'Panneau de pièce slide-up (stats, upgrade, personnages, historique)',done:false},
+    {id:'d30',text:'ResearchSystem : arbre graphe orienté, 3 branches, 1 actif à la fois',done:false},
+    {id:'d31',text:'UI arbre de recherche : scroll 2D, noeuds états, lignes connexion',done:false},
+  ]},
+  {id:'g2_p3',color:'#412402',text:'#FAC775',label:'Phase 3',title:'Système de combat & PvP',icon:'⚔️',items:[
+    {id:'d32',text:'CombatEngine : calcul dégâts, priorité attaque, compétences, résolution serveur',done:false},
+    {id:'d33',text:'Système replay : seed déterministe, log compressé, playback x1/x2/x4',done:false},
+    {id:'d34',text:'Défense automatique : placement par ligne, tourelles, bouclier temporaire',done:false},
+    {id:'d35',text:'MatchmakingSystem : Power Score ±10%, timeout → bot, anti-smurf',done:false},
+    {id:'d36',text:'RankingSystem : saisons 4 sem., ligues, leaderboard Redis, protection descente',done:false},
+    {id:'d37',text:'TournamentManager : bracket, inscriptions, rounds auto, push notif résultats',done:false},
+    {id:'d38',text:'UI Tournoi : bracket visuel, profil adversaire, timer, podium animé',done:false},
+    {id:'d39',text:'WarSystem : déclaration → matching → prépa → combat → résultats',done:false},
+    {id:'d40',text:'Carte de guerre : statuts bases, score temps réel, chat guerre séparé',done:false},
+  ]},
+  {id:'g2_p4',color:'#042C53',text:'#B5D4F4',label:'Phase 4',title:'Carte monde 3D & Alliance',icon:'🌍',items:[
+    {id:'d41',text:'WorldScene : terrain, caméra isométrique, chunk loading, LOD, brouillard',done:false},
+    {id:'d42',text:'BaseWorldModel : 4 niveaux visuels, tag alliance, indicateur bouclier, animation',done:false},
+    {id:'d43',text:'Interactions carte : tap/longpress/doubletap, mini-map, recherche joueur',done:false},
+    {id:'d44',text:'Ressources monde : noeuds contestables, respawn timer',done:false},
+    {id:'d45',text:'AllianceSystem backend : CRUD, rôles, XP niveaux, log activité',done:false},
+    {id:'d46',text:'Chat WebSocket par alliance + mondial + messages système',done:false},
+    {id:'d47',text:'QG alliance upgradeable sur carte monde',done:false},
+    {id:'d48',text:'Système dons et aide (réduction temps construction)',done:false},
+    {id:'d49',text:'Architecture multi-serveurs régionaux, isolation données, transfert payant',done:false},
+    {id:'d50',text:'Design inter-serveur (Phase 2 — non inclus MVP)',done:false},
+  ]},
+  {id:'g2_p5',color:'#4A1B0C',text:'#F5C4B3',label:'Phase 5',title:'Événements & Progression',icon:'🎉',items:[
+    {id:'d51',text:'EventSystem : config JSON serveur, objectifs, distribution récompenses auto',done:false},
+    {id:'d52',text:'Classement événement : Redis leaderboard, paliers milestones, rang personnel',done:false},
+    {id:'d53',text:'Battle Pass saisonnier : gratuit + premium, thème visuel, récompenses exclusives',done:false},
+    {id:'d54',text:'QuestSystem : journalières (reset 00h00), hebdomadaires, progression story-lite',done:false},
+    {id:'d55',text:'Achievements persistants (100+) : titres, médailles, points meta-score',done:false},
+    {id:'d56',text:'GachaSystem : bannières thématiques, pity system, taux affichés légalement',done:false},
+    {id:'d57',text:'Animation ouverture gacha cinématique + multi-pull x10',done:false},
+  ]},
+  {id:'g2_p6',color:'#173404',text:'#C0DD97',label:'Phase 6',title:'Polish, UX & Optimisation',icon:'✨',items:[
+    {id:'d58',text:'Draw calls < 200 (batching), texture atlas, LOD agressif world map',done:false},
+    {id:'d59',text:'60 FPS haut de gamme / 30 FPS stable entrée de gamme mobile',done:false},
+    {id:'d60',text:'Streaming assets, background preloading, compression ETC2/ASTC',done:false},
+    {id:'d61',text:'Optimistic updates + rollback, compression MessagePack, CDN assets',done:false},
+    {id:'d62',text:'OST par zone, SFX complets, voix héros, musique adaptative',done:false},
+    {id:'d63',text:'VFX : GPUParticles3D explosions, confettis, fumée, éclairs niveau up',done:false},
+    {id:'d64',text:'Localisation Godot TranslationServer : FR/EN/DE/ES',done:false},
+    {id:'d65',text:'Accessibilité : taille police, mode daltonien, sous-titres, réduction mouvements',done:false},
+    {id:'d66',text:'Tests unitaires GDScript (gut plugin) + intégration backend',done:false},
+    {id:'d67',text:'Firebase Analytics : funnel onboarding, DAU/MAU, balance monitoring',done:false},
+    {id:'d68',text:'Sécurité : validation serveur-side, rate limiting, anti-cheat, logs audit',done:false},
+  ]},
+  {id:'g2_p7',color:'#2C2C2A',text:'#D3D1C7',label:'Phase 7',title:'Déploiement & Live Ops',icon:'🚀',items:[
+    {id:'d69',text:'Tutoriel interactif dirigé (15 min, flèches, récompenses, skip)',done:false},
+    {id:'d70',text:'Bêta fermée : Google Play + TestFlight + PC (itch.io)',done:false},
+    {id:'d71',text:'Crash reports Sentry + feedback form in-game',done:false},
+    {id:'d72',text:'IAP Godot plugin : packs gemmes x6, abonnement Battle Pass',done:false},
+    {id:'d73',text:'Validation IAP serveur-side obligatoire + conformité RGPD + Age Gate',done:false},
+    {id:'d74',text:'Publication Google Play : listing complet + ASO',done:false},
+    {id:'d75',text:'Publication App Store Apple (prévoir 2 sem. review)',done:false},
+    {id:'d76',text:'Trailer + captures d\'écran stores',done:false},
+    {id:'d77',text:'Dashboard admin Live Ops : événements, balancing, hotfix',done:false},
+    {id:'d78',text:'Community : Discord, Reddit, TikTok, programme créateurs',done:false},
+    {id:'d79',text:'Support joueurs mis en place',done:false},
+  ]},
+];
+
+const STORAGE_KEY = 'fortress_todo_v2';
+function loadData() {
+  try { const r=localStorage.getItem(STORAGE_KEY); if(r) return JSON.parse(r); } catch(e) {}
+  return { page1:JSON.parse(JSON.stringify(PHASE_DEFS_1)), page2:JSON.parse(JSON.stringify(PHASE_DEFS_2)), openPhases:{} };
+}
+let state=loadData(), currentPage='home', filter='all', search='', editingId=null, editText='', addingPhase='', addText='';
+function save() { try { localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); } catch(e) {} }
+function getPhases() { return currentPage==='page1'?state.page1:state.page2; }
+function countAll(phases) { let t=0,d=0; phases.forEach(p=>{t+=p.items.length;d+=p.items.filter(i=>i.done).length;}); return {total:t,done:d}; }
+function uid() { return 'x'+Date.now()+Math.random().toString(36).slice(2,6); }
+function toggleDone(phaseId,itemId) { const ph=getPhases().find(p=>p.id===phaseId); if(!ph)return; const it=ph.items.find(i=>i.id===itemId); if(it){it.done=!it.done;save();render();} }
+function deleteItem(phaseId,itemId) { const ph=getPhases().find(p=>p.id===phaseId); if(!ph)return; ph.items=ph.items.filter(i=>i.id!==itemId); save();render(); }
+function startEdit(phaseId,itemId,text) { editingId=phaseId+'|'+itemId; editText=text; render(); setTimeout(()=>{const el=document.getElementById('edit-'+phaseId+'-'+itemId);if(el){el.focus();el.select();}},10); }
+function saveEdit(phaseId,itemId) { const ph=getPhases().find(p=>p.id===phaseId); if(!ph)return; const it=ph.items.find(i=>i.id===itemId); if(it&&editText.trim()){it.text=editText.trim();} editingId=null;editText='';save();render(); }
+function cancelEdit() { editingId=null;editText='';render(); }
+function addItem() { if(!addText.trim()||!addingPhase)return; const ph=getPhases().find(p=>p.id===addingPhase); if(!ph)return; ph.items.push({id:uid(),text:addText.trim(),done:false}); addText='';save();render(); document.getElementById('add-input').value=''; }
+function addPhase(pageKey) {
+  const name=prompt('Nom de la nouvelle catégorie :'); if(!name||!name.trim())return;
+  const colors=['#26215C','#04342C','#412402','#042C53','#4A1B0C','#173404','#2C2C2A'];
+  const texts=['#CECBF6','#9FE1CB','#FAC775','#B5D4F4','#F5C4B3','#C0DD97','#D3D1C7'];
+  const idx=(pageKey==='page1'?state.page1:state.page2).length%7;
+  const newPhase={id:uid(),color:colors[idx],text:texts[idx],label:'Catégorie',title:name.trim(),icon:'📌',items:[]};
+  if(pageKey==='page1')state.page1.push(newPhase); else state.page2.push(newPhase);
+  save();render();
+}
+function deletePhase(phaseId) {
+  if(!confirm('Supprimer cette catégorie et toutes ses tâches ?'))return;
+  if(currentPage==='page1')state.page1=state.page1.filter(p=>p.id!==phaseId); else state.page2=state.page2.filter(p=>p.id!==phaseId);
+  save();render();
+}
+function togglePhase(phaseId) { state.openPhases[phaseId]=!state.openPhases[phaseId]; save();render(); }
+function filteredItems(items) { return items.filter(i=>{ const mf=filter==='all'||(filter==='done'&&i.done)||(filter==='todo'&&!i.done); const ms=!search||i.text.toLowerCase().includes(search.toLowerCase()); return mf&&ms; }); }
+function setFilter(f){filter=f;render();}
+function resetAll(pageKey) {
+  if(!confirm('Réinitialiser toutes les tâches de cette liste ?'))return;
+  const defs=JSON.parse(JSON.stringify(pageKey==='page1'?PHASE_DEFS_1:PHASE_DEFS_2));
+  if(pageKey==='page1')state.page1=defs; else state.page2=defs;
+  save();render();
+}
+function gotoPage(p){currentPage=p;filter='all';search='';render();}
+function getStats(){const c1=countAll(state.page1),c2=countAll(state.page2);return (c1.done+c2.done)+'/'+(c1.total+c2.total)+' ✓';}
+
+function renderHome() {
+  const c1=countAll(state.page1),c2=countAll(state.page2),total=c1.total+c2.total,done=c1.done+c2.done,pct=total?Math.round(done/total*100):0;
+  return `<div class="welcome-banner"><h1>⚔️ Fortress & Alliance — Todo List</h1><p>Suivez l'avancement de votre jeu Godot 4 · Mobile & PC</p></div>
+  <div class="global-stats">
+    <div class="gstat"><div class="gstat-num" style="color:#CECBF6">${done}</div><div class="gstat-lbl">Tâches complétées</div></div>
+    <div class="gstat"><div class="gstat-num" style="color:#FAC775">${total-done}</div><div class="gstat-lbl">Tâches restantes</div></div>
+    <div class="gstat"><div class="gstat-num" style="color:#9FE1CB">${pct}%</div><div class="gstat-lbl">Progression globale</div></div>
+  </div>
+  <div class="home-grid">
+    <div class="home-card" onclick="gotoPage('page1')">
+      <div class="home-card-icon">⚔️</div>
+      <div class="home-card-title" style="color:#CECBF6">Organigramme du jeu</div>
+      <div class="home-card-sub">Pilliers de game design</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${c1.total?Math.round(c1.done/c1.total*100):0}%;background:#534AB7"></div></div>
+      <div class="progress-label">${c1.done} / ${c1.total} tâches · ${c1.total?Math.round(c1.done/c1.total*100):0}%</div>
+    </div>
+    <div class="home-card" onclick="gotoPage('page2')">
+      <div class="home-card-icon">🛠️</div>
+      <div class="home-card-title" style="color:#9FE1CB">Tâches de développement</div>
+      <div class="home-card-sub">7 phases Godot 4 · ~45 semaines</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${c2.total?Math.round(c2.done/c2.total*100):0}%;background:#0F6E56"></div></div>
+      <div class="progress-label">${c2.done} / ${c2.total} tâches · ${c2.total?Math.round(c2.done/c2.total*100):0}%</div>
+    </div>
+  </div>
+  <div style="background:#ffffff08;border:1px solid var(--border);border-radius:10px;padding:16px;font-size:12px;color:var(--muted)">
+    <div style="font-weight:500;color:#e8e8f0;margin-bottom:8px">💡 Comment utiliser</div>
+    <div style="line-height:2.2">
+      • <b style="color:#CECBF6">Cochez</b> une tâche pour la marquer comme terminée<br>
+      • <b style="color:#FAC775">Modifiez</b> le texte en cliquant sur ✏️<br>
+      • <b style="color:#F09595">Supprimez</b> avec 🗑️<br>
+      • <b style="color:#9FE1CB">Ajoutez</b> de nouvelles tâches ou catégories<br>
+      • Toutes les modifications sont <b style="color:#CECBF6">sauvegardées automatiquement</b> dans votre navigateur
+    </div>
+  </div>`;
+}
+
+function renderPhasePage(pageKey,pageTitle,accentColor) {
+  const phases=pageKey==='page1'?state.page1:state.page2;
+  const {total,done}=countAll(phases),pct=total?Math.round(done/total*100):0;
+  const phasesHTML=phases.map(ph=>{
+    const isOpen=state.openPhases[ph.id]!==false;
+    const phItems=filteredItems(ph.items),phDone=ph.items.filter(i=>i.done).length,phTotal=ph.items.length;
+    const itemsHTML=phItems.map(item=>{
+      const isEditing=editingId===ph.id+'|'+item.id;
+      return `<div class="task-item">
+        <div class="task-priority" style="background:${ph.color}60"></div>
+        <div class="task-check ${item.done?'done':''}" onclick="toggleDone('${ph.id}','${item.id}')"></div>
+        ${isEditing
+          ?`<input class="task-edit-input" id="edit-${ph.id}-${item.id}" value="${item.text.replace(/"/g,'&quot;').replace(/'/g,'&#39;')}" oninput="editText=this.value" onkeydown="if(event.key==='Enter')saveEdit('${ph.id}','${item.id}');if(event.key==='Escape')cancelEdit()">`
+          :`<span class="task-text ${item.done?'done':''}">${item.text}</span>`}
+        <div class="task-actions">
+          ${isEditing
+            ?`<button class="btn btn-sm btn-save" onclick="saveEdit('${ph.id}','${item.id}')">✓ Ok</button><button class="btn btn-sm" onclick="cancelEdit()" style="color:var(--muted)">✕</button>`
+            :`<button class="btn btn-sm btn-edit" onclick="startEdit('${ph.id}','${item.id}',decodeURIComponent('${encodeURIComponent(item.text)}'))">✏️</button><button class="btn btn-sm btn-del" onclick="deleteItem('${ph.id}','${item.id}')">🗑️</button>`}
+        </div>
+      </div>`;
+    }).join('');
+    return `<div class="phase-block ${isOpen?'phase-open':''}">
+      <div class="phase-hdr" onclick="togglePhase('${ph.id}')" style="background:${ph.color}30;border-bottom:${isOpen?'1px solid '+ph.color+'40':'none'}">
+        <span style="font-size:16px">${ph.icon}</span>
+        <div style="flex:1"><div class="phase-title" style="color:${ph.text}">${ph.title}</div><div style="font-size:11px;color:${ph.text}80">${ph.label}</div></div>
+        <span class="phase-done">${phDone}/${phTotal}</span>
+        <div style="width:40px;height:3px;background:#ffffff15;border-radius:2px;overflow:hidden;margin-right:6px"><div style="width:${phTotal?Math.round(phDone/phTotal*100):0}%;height:100%;background:${ph.color};border-radius:2px"></div></div>
+        <button class="btn btn-sm btn-del" onclick="event.stopPropagation();deletePhase('${ph.id}')" style="margin-right:6px">🗑️</button>
+        <span class="phase-arrow">▶</span>
+      </div>
+      ${isOpen?`<div class="tasks-list">${phItems.length>0?itemsHTML:'<div class="empty-phase">Aucune tâche'+(filter!=='all'||search?' correspondante':'')+'</div>'}</div>`:''}
+    </div>`;
+  }).join('');
+  return `<div class="page-header">
+    <div class="page-title">${pageTitle}</div>
+    <div class="page-sub">${done} / ${total} tâches complétées — ${pct}%</div>
+    <div style="height:4px;background:#ffffff10;border-radius:4px;margin-top:8px;overflow:hidden"><div style="width:${pct}%;height:100%;background:${accentColor};border-radius:4px;transition:width .3s"></div></div>
+  </div>
+  <div class="add-bar">
+    <select class="phase-sel" id="phase-sel" onchange="addingPhase=this.value">
+      <option value="">-- Catégorie --</option>
+      ${phases.map(p=>`<option value="${p.id}">${p.icon} ${p.title}</option>`).join('')}
+    </select>
+    <input class="add-input" id="add-input" placeholder="Ajouter une tâche..." oninput="addText=this.value" onkeydown="if(event.key==='Enter')addItem()">
+    <button class="btn btn-add" onclick="addItem()">+ Ajouter</button>
+    <button class="btn" onclick="addPhase('${pageKey}')" style="color:#FAC775;border-color:#854F0B40;background:#854F0B20">+ Catégorie</button>
+  </div>
+  <div class="filter-bar">
+    <button class="filter-btn ${filter==='all'?'active':''}" onclick="setFilter('all')">Toutes</button>
+    <button class="filter-btn ${filter==='todo'?'active':''}" onclick="setFilter('todo')">À faire</button>
+    <button class="filter-btn ${filter==='done'?'active':''}" onclick="setFilter('done')">Terminées</button>
+    <input class="search-input" placeholder="🔍 Rechercher..." value="${search.replace(/"/g,'&quot;')}" oninput="search=this.value;render()">
+    <button class="filter-btn" onclick="resetAll('${pageKey}')" style="margin-left:auto;color:#F09595">↺ Réinitialiser</button>
+  </div>
+  ${phasesHTML}
+  ${phases.length===0?'<div style="text-align:center;color:var(--muted);padding:40px;font-size:13px">Aucune catégorie. Cliquez sur "+ Catégorie" pour en créer une.</div>':''}`;
+}
+
+function render() {
+  const app=document.getElementById('app');
+  let pageContent='';
+  if(currentPage==='home')pageContent=renderHome();
+  else if(currentPage==='page1')pageContent=renderPhasePage('page1','⚔️ Organigramme du jeu','#534AB7');
+  else pageContent=renderPhasePage('page2','🛠️ Tâches de développement','#0F6E56');
+  app.innerHTML=`<nav>
+    <div class="nav-logo">⚔️ <span>F&A</span> Todo</div>
+    <div class="nav-tabs">
+      <button class="nav-tab ${currentPage==='home'?'active':''}" onclick="gotoPage('home')">🏠 Accueil</button>
+      <button class="nav-tab ${currentPage==='page1'?'active':''}" onclick="gotoPage('page1')">⚔️ Game Design</button>
+      <button class="nav-tab ${currentPage==='page2'?'active':''}" onclick="gotoPage('page2')">🛠️ Développement</button>
+    </div>
+    <div class="stats-bar"><div class="stat-pill">${getStats()}</div></div>
+  </nav><main>${pageContent}</main>`;
+  if(currentPage!=='home'){const sel=document.getElementById('phase-sel');if(sel&&addingPhase)sel.value=addingPhase;}
+}
+
+window.gotoPage=gotoPage; window.toggleDone=toggleDone; window.deleteItem=deleteItem;
+window.startEdit=startEdit; window.saveEdit=saveEdit; window.cancelEdit=cancelEdit;
+window.addItem=addItem; window.addPhase=addPhase; window.deletePhase=deletePhase;
+window.togglePhase=togglePhase; window.setFilter=setFilter; window.resetAll=resetAll;
+render();
+</script>
+</body>
+</html>
